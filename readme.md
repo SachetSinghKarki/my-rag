@@ -98,3 +98,22 @@ python3 ingest.py
 
 # Start the API
 uvicorn main:app --reload
+
+
+## Evaluation Results (Ragas)
+
+Evaluated on 10 manually written question-answer pairs about the policy.
+
+| Metric | Score | What it means |
+|--------|-------|---------------|
+| **Faithfulness** | 0.80 | 80% of answer claims are grounded in retrieved chunks |
+| **Answer Relevancy** | 0.44 | Answers often miss the question due to retrieval failures |
+
+**Known issues found during evaluation:**
+- Questions about the cover page (policy number, policyholder) returned "Not found" because the retrieval did not surface the cover-page chunks.
+- This is a **retrieval problem**, not a generation problem. The answer was in the PDF but not in the top-3 retrieved chunks.
+
+**Planned fixes (next iteration):**
+- Hybrid search (BM25 + vector) to catch exact terms like policy numbers.
+- Cross-encoder reranking to improve retrieval quality.
+- Smaller chunk size or parent-child retrieval for cover-page facts.
